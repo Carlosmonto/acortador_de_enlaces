@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+<title>Categorias</title>
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+</head>
+
+<body class="container mt-5">
+
+<h1 class="mb-4">Categorias</h1>
+
+<a href="/crear_categoria" class="btn btn-primary mb-3">
+Crear Categoria
+</a>
+
+<a href="/productos" class="btn btn-secondary mb-3">
+Volver a Productos
+</a>
+
+<table class="table table-bordered table-striped">
+
+<tr>
+
+<th>ID</th>
+<th>Categoria</th>
+<th>Descripcion</th>
+<th>Productos</th>
+<th>Acciones</th>
+
+</tr>
+
+{% for c in categorias %}
+
+<tr>
+
+<td>{{c.idcategoria}}</td>
+<td>{{c.categoria}}</td>
+<td>{{c.descripcion}}</td>
+<td>{{c.total_productos}}</td>
+<td class="d-flex gap-2">
+
+<a href="/editar_categoria/{{c.idcategoria}}" class="btn btn-warning btn-sm">
+Editar
+</a>
+
+{% if c.total_productos == 0 %}
+<form action="/eliminar_categoria/{{c.idcategoria}}" method="POST" onsubmit="return confirm('¿Eliminar esta categoria?');">
+<button type="submit" class="btn btn-danger btn-sm">Eliminar</button>
+</form>
+{% else %}
+<button type="button" class="btn btn-secondary btn-sm" disabled>Tiene productos</button>
+{% endif %}
+
+</td>
+
+</tr>
+
+{% endfor %}
+
+</table>
+
+</body>
+</html>
