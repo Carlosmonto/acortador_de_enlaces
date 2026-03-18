@@ -5,6 +5,6 @@ def get_mysql_connection():
         host='localhost',
         user='root',
         password='carlos1999',
-        database='mercancia',
+        database='acortador_de_enlaces',
         cursorclass=pymysql.cursors.DictCursor
     )

@@ -1,111 +1,96 @@
-from flask import render_template, request, redirect
-from src.models.model_productos import ProductosModel
-from src.models.model_categorias import CategoriasModel
+from flask import jsonify, redirect, render_template, request, url_for
+from src.models.model_links import LinksModel
 
 
 def init_routes(app):
 
-    @app.route('/productos')
-    def productos():
-        productos = ProductosModel.obtener_productos()
-        return render_template("productos.html", productos=productos)
-
-
-    @app.route('/crear_producto')
-    def crear_producto():
-        categorias = CategoriasModel.obtener_categorias()
+    @app.route('/home')
+    def home():
         return render_template(
-            "crear_producto.html",
-            categorias=categorias,
-            producto=None,
-            form_action="/guardar_producto",
-            titulo="Crear Producto",
-            texto_boton="Guardar Producto"
+            "home.html",
+            error=request.args.get('error', ''),
+            success=request.args.get('success', ''),
         )
 
 
-    @app.route('/guardar_producto', methods=['POST'])
-    def guardar_producto():
-        ProductosModel.guardar_producto(request)
-        return redirect('/productos')
+    @app.route('/links', methods=['POST'])
+    def crear_link():
+        payload = request.get_json(silent=True) if request.is_json else request.form
 
+        original_url = (payload.get('original_url') or '').strip()
+        image_url = (payload.get('image_url') or '').strip()
+        descripcion = (payload.get('descripcion') or '').strip()
 
-    @app.route('/editar_producto/<int:idproducto>')
-    def editar_producto(idproducto):
-        producto = ProductosModel.obtener_producto_por_id(idproducto)
-        categorias = CategoriasModel.obtener_categorias()
+        result = LinksModel.create_link(original_url, image_url, descripcion)
 
-        if not producto:
-            return redirect('/productos')
+        if not result['ok']:
+            if request.is_json:
+                return jsonify({'error': result['error']}), 400
 
-        return render_template(
-            "crear_producto.html",
-            categorias=categorias,
-            producto=producto,
-            form_action=f"/actualizar_producto/{idproducto}",
-            titulo="Editar Producto",
-            texto_boton="Actualizar Producto"
+            return redirect(url_for('home', error=result['error']))
+
+        link = result['data']
+        short_url = f"{request.host_url.rstrip('/')}/{link['short_code']}"
+
+        if request.is_json:
+            return (
+                jsonify(
+                    {
+                        'id': link['id'],
+                        'original_url': link['original_url'],
+                        'image_url': link['image_url'],
+                        'descripcion': link['descripcion'],
+                        'short_code': link['short_code'],
+                        'short_url': short_url,
+                    }
+                ),
+                201,
+            )
+
+        return redirect(
+            url_for(
+                'home',
+                success='Enlace guardado correctamente. Revisa la pestaña ENLACES para verlo.',
+            )
         )
 
 
-    @app.route('/actualizar_producto/<int:idproducto>', methods=['POST'])
-    def actualizar_producto(idproducto):
-        ProductosModel.actualizar_producto(idproducto, request)
-        return redirect('/productos')
+    @app.route('/links', methods=['GET'])
+    def listar_links():
+        links = LinksModel.list_links()
 
+        wants_json = request.is_json or 'application/json' in request.headers.get('Accept', '')
+        if wants_json:
+            base_url = request.host_url.rstrip('/')
+            payload = []
 
-    @app.route('/eliminar_producto/<int:idproducto>', methods=['POST'])
-    def eliminar_producto(idproducto):
-        ProductosModel.eliminar_producto(idproducto)
-        return redirect('/productos')
+            for link in links:
+                payload.append(
+                    {
+                        'id': link['id'],
+                        'original_url': link['original_url'],
+                        'image_url': link.get('image_url', ''),
+                        'descripcion': link['descripcion'],
+                        'short_code': link['short_code'],
+                        'short_url': f"{base_url}/{link['short_code']}",
+                        'created_at': str(link['created_at']),
+                    }
+                )
 
+            return jsonify(payload), 200
 
-    @app.route('/categorias')
-    def categorias():
-        categorias = CategoriasModel.obtener_categorias()
-        return render_template("categorias.html", categorias=categorias)
-
-
-    @app.route('/crear_categoria')
-    def crear_categoria():
         return render_template(
-            "crear_categoria.html",
-            categoria=None,
-            form_action="/guardar_categoria",
-            titulo="Crear Categoria",
-            texto_boton="Guardar Categoria"
+            'enlaces.html',
+            links=links,
+            base_url=request.host_url.rstrip('/'),
         )
 
 
-    @app.route('/guardar_categoria', methods=['POST'])
-    def guardar_categoria():
-        CategoriasModel.guardar_categoria(request)
-        return redirect('/categorias')
+    @app.route('/<short_code>')
+    def redireccion_short_code(short_code):
+        original_url = LinksModel.resolve_short_code(short_code)
 
+        if not original_url:
+            return redirect(url_for('home', error='El codigo corto no existe.'))
 
-    @app.route('/editar_categoria/<int:idcategoria>')
-    def editar_categoria(idcategoria):
-        categoria = CategoriasModel.obtener_categoria_por_id(idcategoria)
-
-        if not categoria:
-            return redirect('/categorias')
-
-        return render_template(
-            "crear_categoria.html",
-            categoria=categoria,
-            form_action=f"/actualizar_categoria/{idcategoria}",
-            titulo="Editar Categoria",
-            texto_boton="Actualizar Categoria"
-        )
-
-
-    @app.route('/actualizar_categoria/<int:idcategoria>', methods=['POST'])
-    def actualizar_categoria(idcategoria):
-        CategoriasModel.actualizar_categoria(idcategoria, request)
-        return redirect('/categorias')
-
-
-    @app.route('/eliminar_categoria/<int:idcategoria>', methods=['POST'])
-    def eliminar_categoria(idcategoria):
-        CategoriasModel.eliminar_categoria(idcategoria)
-        return redirect('/categorias')
+        return redirect(original_url)

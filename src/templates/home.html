@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Acortador de Enlaces</title>
+    <style>
+        :root {
+            --bg: #f0f0f0;
+            --ink: #111;
+            --line: #292929;
+            --muted: #7a7a7a;
+            --active: #27c24c;
+            --panel: #ffffff;
+            --error: #c62828;
+            --ok: #2e7d32;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+            background:
+                linear-gradient(90deg, rgba(0, 0, 0, 0.05) 1px, transparent 1px) 0 0 / 58px 58px,
+                linear-gradient(rgba(0, 0, 0, 0.05) 1px, transparent 1px) 0 0 / 58px 58px,
+                var(--bg);
+            color: var(--ink);
+            min-height: 100vh;
+        }
+
+        .layout {
+            width: 100%;
+            padding: 10px 10px 40px;
+        }
+
+        .nav {
+            display: flex;
+            gap: 14px;
+            margin-bottom: 10px;
+        }
+
+        .tab {
+            min-width: 118px;
+            text-align: center;
+            padding: 9px 16px;
+            border-radius: 999px;
+            border: 2px solid var(--line);
+            background: #f2f2f2;
+            color: var(--ink);
+            text-decoration: none;
+            font-weight: 800;
+            line-height: 1;
+            font-size: 1.85rem;
+        }
+
+        .tab.active {
+            background: var(--active);
+        }
+
+        .title {
+            text-align: center;
+            margin: 12px 0 40px;
+            font-size: clamp(2.3rem, 4.2vw, 4.9rem);
+            letter-spacing: 1.2px;
+            font-weight: 800;
+        }
+
+        .messages {
+            width: min(1020px, 100%);
+            margin: 0 auto 12px;
+            display: grid;
+            gap: 8px;
+        }
+
+        .message {
+            border: 2px solid var(--line);
+            border-radius: 10px;
+            padding: 10px 12px;
+            background: #fff;
+            font-weight: 700;
+        }
+
+        .message.error {
+            color: var(--error);
+        }
+
+        .message.ok {
+            color: var(--ok);
+        }
+
+        .center-form {
+            width: min(1020px, 100%);
+            margin: 0 auto;
+        }
+
+        form {
+            display: grid;
+            gap: 26px;
+        }
+
+        .field {
+            width: 100%;
+            border: 2px solid var(--line);
+            border-radius: 30px;
+            background: var(--panel);
+            padding: 18px 26px;
+            font-size: clamp(1.2rem, 2.1vw, 2.9rem);
+            font-style: italic;
+            color: #222;
+        }
+
+        .field::placeholder {
+            color: var(--muted);
+        }
+
+        textarea.field {
+            min-height: 194px;
+            resize: vertical;
+        }
+
+        .submit {
+            width: 200px;
+            border: 2px solid var(--line);
+            border-radius: 999px;
+            background: var(--panel);
+            padding: 10px 16px;
+            font-weight: 800;
+            font-size: 2.4rem;
+            cursor: pointer;
+        }
+
+        .submit:hover {
+            background: #ececec;
+        }
+
+        @media (max-width: 900px) {
+            .tab {
+                min-width: 102px;
+                font-size: 1.4rem;
+            }
+
+            .field {
+                border-radius: 14px;
+                font-size: clamp(1rem, 3.2vw, 1.8rem);
+            }
+
+            .submit {
+                width: 170px;
+                font-size: 1.8rem;
+            }
+        }
+
+        @media (max-width: 640px) {
+            .tab {
+                min-width: 92px;
+                font-size: 1.15rem;
+                padding: 8px 12px;
+            }
+
+            .title {
+                margin-top: 14px;
+                margin-bottom: 24px;
+            }
+
+            .submit {
+                width: 150px;
+                font-size: 1.4rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <main class="layout">
+            <nav class="nav">
+                <a class="tab active" href="/home">HOME</a>
+                <a class="tab" href="/links">ENLACES</a>
+            </nav>
+
+            <h1 class="title">ACORTADOR DE ENLACES</h1>
+
+            <section class="messages">
+                {% if error %}
+                    <p class="message error">{{ error }}</p>
+                {% endif %}
+
+                {% if success %}
+                    <p class="message ok">{{ success }}</p>
+                {% endif %}
+
+            </section>
+
+            <section class="center-form">
+                <form action="/links" method="post">
+                    <input class="field" type="url" name="original_url" placeholder="Pegar enlace" required>
+                    <input class="field" type="url" name="image_url" placeholder="Pegar dirección de imagen" required>
+                    <textarea class="field" name="descripcion" placeholder="Descripción del enlace" required></textarea>
+                    <button class="submit" type="submit">Enviar</button>
+                </form>
+            </section>
+    </main>
+</body>
+</html>
